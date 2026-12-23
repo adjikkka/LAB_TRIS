@@ -26,6 +26,19 @@ async function load() {
   finally { loading.value = false }
 }
 
+async function removeTicket(ticket) {
+  const confirmed = window.confirm(`Удалить обращение ${ticket.number}? Это действие нельзя отменить.`)
+  if (!confirmed) return
+
+  busyId.value = ticket.id
+  error.value = ''
+  try {
+    await deleteTicket(ticket.id)
+    await load()
+  } catch (e) { error.value = e.message || 'Не удалось удалить обращение' }
+  finally { busyId.value = null }
+}
+
 async function changeStatus(ticket, status) {
   busyId.value = ticket.id
   error.value = ''
@@ -74,6 +87,9 @@ onMounted(load)
         <p class="ticket-description">{{ ticket.description }}</p>
         <div class="ticket-meta"><span>Комната: <b>{{ ticket.roomNumber }}</b></span><span v-if="isCommandant">Исполнитель: <b>{{ ticket.assigneeName || 'Не назначен' }}</b></span><span>Создано: {{ new Date(ticket.createdAt).toLocaleDateString('ru-RU') }}</span></div>
         <div v-if="ticket.completionComment" class="completion-note"><b>Отчёт исполнителя:</b> {{ ticket.completionComment }}</div>
+        <div v-if="isCommandant" class="ticket-actions">
+          <button class="danger-button" :disabled="busyId === ticket.id" @click="removeTicket(ticket)">Удалить обращение</button>
+        </div>
         <div v-if="!isCommandant && ticket.status === 'New'" class="ticket-actions">
           <button :disabled="busyId === ticket.id" @click="changeStatus(ticket, 'InProgress')">Принять в работу</button>
         </div>
