@@ -29,7 +29,7 @@ const statusLabels = {
       <tr v-for="item in items" :key="item.id">
         <td>{{ item.number }}</td>
         <td>{{ item.title }}</td>
-        <td>{{ item.roomId }}</td>
+        <td>{{ item.roomNumber }}</td>
         <td>{{ statusLabels[item.status] || item.status }}</td>
         <td>{{ item.assigneeUserId ?? '—' }}</td>
         <td>{{ item.createdAt }}</td>
