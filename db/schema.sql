@@ -38,7 +38,8 @@ CREATE TABLE tickets (
   room_id           integer      NOT NULL,
   created_at        timestamptz  NOT NULL,
   created_by_user_id integer     NOT NULL,
-  assignee_user_id  integer      NULL, -- у нового обращения исполнителя нет
+  assignee_user_id  integer      NULL, -- у нового обращения исполнитель может отсутствовать
+  completion_comment varchar(500) NULL, -- отчёт исполнителя о выполнении
   CONSTRAINT tickets_number_unique UNIQUE (number),
   CONSTRAINT tickets_status_check
     CHECK (status IN ('New', 'InProgress', 'Closed', 'Cancelled')),
