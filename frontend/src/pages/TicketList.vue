@@ -1,6 +1,6 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
-import { getTickets, updateTicketStatus } from '../api/tickets.js'
+import { getTickets, updateTicketStatus, deleteTicket } from '../api/tickets.js'
 import { getCurrentUser } from '../services/auth.js'
 
 const user = computed(() => getCurrentUser())
