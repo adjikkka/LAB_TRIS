@@ -9,6 +9,7 @@ async function call(path, options) {
 }
 
 export const getTickets = () => call('/api/tickets')
+export const deleteTicket = (id) => call(`/api/tickets/${id}`, { method: 'DELETE' })
 export const getLookups = () => call('/api/tickets/lookups')
 export const createTicket = (body) => call('/api/tickets', { method: 'POST', data: body })
 export const updateTicketStatus = (id, status, completionComment = '') =>
