@@ -80,11 +80,13 @@ builder.Services
 builder.Services.AddAuthorization();
 
 // CORS для сквозной сборки (ЛР12): конкретный origin, не "*".
-const string frontendOrigin = "http://localhost:5173";
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
-    policy.WithOrigins(frontendOrigin)
-        .AllowAnyHeader()
-        .AllowAnyMethod()));
+    policy.WithOrigins(
+        "http://localhost:5173",
+        "http://localhost:5174"
+    )
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 
 var app = builder.Build();
 
