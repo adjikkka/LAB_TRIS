@@ -57,6 +57,11 @@ namespace backend.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("assignee_user_id");
 
+                    b.Property<string>("CompletionComment")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("completion_comment");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
