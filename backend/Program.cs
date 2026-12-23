@@ -137,6 +137,21 @@ using (var scope = app.Services.CreateScope())
     }
 
     await db.SaveChangesAsync();
+
+    // Справочник комнат: 4 комнаты на каждом из трёх этажей.
+    var roomNames = Enumerable.Range(1, 3)
+        .SelectMany(floor => Enumerable.Range(1, 4).Select(number => $"{floor}{number:00}"))
+        .ToArray();
+    var existingRoomNames = await db.Rooms.Select(room => room.Name).ToListAsync();
+    var missingRooms = roomNames
+        .Where(name => !existingRoomNames.Contains(name))
+        .Select(name => new Room { Name = name })
+        .ToList();
+    if (missingRooms.Count > 0)
+    {
+        db.Rooms.AddRange(missingRooms);
+        await db.SaveChangesAsync();
+    }
 }
 app.UseExceptionHandler();
 
