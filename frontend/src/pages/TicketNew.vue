@@ -1,148 +1,52 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { createTicket } from '../api/tickets.js'
-import { getCurrentUser } from '../services/auth.js'
+import { createTicket, getLookups } from '../api/tickets.js'
 
 const router = useRouter()
-const user = computed(() => getCurrentUser())
+const form = ref({ title: '', roomId: '', description: '', assigneeUserId: '' })
+const rooms = ref([])
+const executors = ref([])
+const error = ref('')
+const loading = ref(true)
+const saving = ref(false)
 
-// Реактивный объект формы. В script доступ через .value, в template — без него.
-const form = ref({
-  title: '',
-  roomId: 0,
-  description: ''
+onMounted(async () => {
+  try {
+    const data = await getLookups()
+    rooms.value = data.rooms
+    executors.value = data.executors
+  } catch (e) { error.value = e.message }
+  finally { loading.value = false }
 })
-
-// Ошибки показываются рядом с соответствующим полем (ЛР5).
-const errors = ref({
-  title: '',
-  roomId: '',
-  description: ''
-})
-
-const serverError = ref('')
-const isSubmitting = ref(false)
-
-function validate() {
-  const title = form.value.title.trim()
-  const description = form.value.description.trim()
-  let ok = true
-
-  if (title.length < 5 || title.length > 80) {
-    errors.value.title = 'Тема: от 5 до 80 символов'
-    ok = false
-  } else {
-    errors.value.title = ''
-  }
-
-  if (!Number.isInteger(form.value.roomId) || form.value.roomId < 1) {
-    errors.value.roomId = 'Комната: целое число больше нуля'
-    ok = false
-  } else {
-    errors.value.roomId = ''
-  }
-
-  if (description.length < 10 || description.length > 500) {
-    errors.value.description = 'Описание: от 10 до 500 символов'
-    ok = false
-  } else {
-    errors.value.description = ''
-  }
-
-  return ok
-}
 
 async function onCreate() {
-  serverError.value = ''
-
-  // Защита от повторной отправки (ЛР6)
-  if (isSubmitting.value) return
-
-  // Клиентская проверка помогает человеку, серверная повторяется в ЛР8
-  if (!validate()) return
-
-  isSubmitting.value = true
+  error.value = ''
+  if (!form.value.title.trim() || form.value.title.trim().length < 5) { error.value = 'Тема должна содержать от 5 символов'; return }
+  if (!form.value.roomId || !form.value.assigneeUserId) { error.value = 'Выберите комнату и исполнителя'; return }
+  if (form.value.description.trim().length < 10) { error.value = 'Описание должно содержать не менее 10 символов'; return }
+  saving.value = true
   try {
-    // id и number берутся из ответа API, на клиенте не вычисляются
-    await createTicket({
-      title: form.value.title.trim(),
-      roomId: form.value.roomId,
-      description: form.value.description.trim()
-    })
-    form.value = { title: '', roomId: 0, description: '' }
+    await createTicket({ title: form.value.title.trim(), roomId: Number(form.value.roomId), description: form.value.description.trim(), assigneeUserId: Number(form.value.assigneeUserId) })
     router.push('/')
-  } catch (error) {
-    if (error.status === 400) {
-      serverError.value = 'Проверьте поля формы. ' + error.message
-    } else if (error.status === 500) {
-      serverError.value = 'Сервер не смог обработать запрос'
-    } else if (error.status === 401) {
-      serverError.value = 'Требуется вход: войдите в системе'
-    } else if (error.status === 0) {
-      serverError.value = error.message
-    } else {
-      serverError.value = error.message
-    }
-  } finally {
-    isSubmitting.value = false
-  }
+  } catch (e) { error.value = e.message }
+  finally { saving.value = false }
 }
 </script>
 
 <template>
   <main class="page page-narrow">
-    <h1>Новое обращение</h1>
-
-    <p v-if="!user" class="notice">
-      Систему могут использовать только авторизованные пользователи.
-      <router-link to="/login">Войти</router-link>
-    </p>
-
-    <!-- .prevent: обычная форма перезагрузила бы страницу и стёрла состояние -->
-    <form @submit.prevent="onCreate">
-      <div class="field">
-        <label for="title">Тема, 5–80 символов</label>
-        <input
-          id="title"
-          name="title"
-          v-model="form.title"
-          autofocus
-          aria-describedby="title-error"
-        />
-        <p id="title-error" class="field-error" v-if="errors.title">{{ errors.title }}</p>
-      </div>
-
-      <div class="field">
-        <label for="roomId">Комната (номер из справочника)</label>
-        <input
-          id="roomId"
-          name="roomId"
-          type="number"
-          min="1"
-          v-model.number="form.roomId"
-          aria-describedby="roomId-error"
-        />
-        <p id="roomId-error" class="field-error" v-if="errors.roomId">{{ errors.roomId }}</p>
-      </div>
-
-      <div class="field">
-        <label for="description">Описание, 10–500 символов</label>
-        <textarea
-          id="description"
-          name="description"
-          rows="4"
-          v-model="form.description"
-          aria-describedby="description-error"
-        ></textarea>
-        <p id="description-error" class="field-error" v-if="errors.description">{{ errors.description }}</p>
-      </div>
-
-      <p class="field-error form-error" role="alert" v-if="serverError">{{ serverError }}</p>
-
-      <button type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'Создаём…' : 'Создать' }}
-      </button>
+    <router-link class="back-link" to="/">← К обращениям</router-link>
+    <p class="eyebrow">ПАНЕЛЬ КОМЕНДАНТА</p><h1>Новое обращение</h1>
+    <p class="muted">Зарегистрируйте обращение жильца и сразу назначьте ответственного сотрудника.</p>
+    <p v-if="loading" class="notice">Загружаем справочники…</p>
+    <form v-else @submit.prevent="onCreate">
+      <div class="field"><label for="title">Тема обращения</label><input id="title" v-model="form.title" maxlength="80" minlength="5" placeholder="Например, протекает кран" required /></div>
+      <div class="field"><label for="room">Комната</label><select id="room" v-model="form.roomId" required><option value="" disabled>Выберите комнату</option><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }}</option></select></div>
+      <div class="field"><label for="assignee">Назначить исполнителя</label><select id="assignee" v-model="form.assigneeUserId" required><option value="" disabled>Выберите сотрудника</option><option v-for="person in executors" :key="person.id" :value="person.id">{{ person.name }} — {{ person.role }}</option></select></div>
+      <div class="field"><label for="description">Описание проблемы</label><textarea id="description" v-model="form.description" rows="5" maxlength="500" minlength="10" placeholder="Опишите проблему подробнее…" required></textarea></div>
+      <p v-if="error" class="field-error form-error" role="alert">{{ error }}</p>
+      <button type="submit" :disabled="saving || !rooms.length || !executors.length">{{ saving ? 'Создаём…' : 'Создать и назначить' }}</button>
     </form>
   </main>
 </template>
