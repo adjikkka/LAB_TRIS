@@ -26,8 +26,9 @@ public sealed class TicketService : ITicketService
         }
 
         var tickets = await query
-            .OrderByDescending(t => t.CreatedAt)
-            .ToListAsync(cancellationToken);
+    		.Include(t => t.Room)
+    		.OrderByDescending(t => t.CreatedAt)
+    		.ToListAsync(cancellationToken);
 
         return ServiceResult<IReadOnlyList<TicketResponse>>.Ok(
             tickets.Select(MapToResponse).ToList());
@@ -65,8 +66,10 @@ public sealed class TicketService : ITicketService
             return ServiceResult<TicketResponse>.Fail(400, "Описание: от 10 до 500 символов");
         }
 
-        var room = await _db.Rooms
-            .FirstOrDefaultAsync(r => r.Id == request.RoomId, cancellationToken);
+        var roomNumber = request.RoomId.ToString();
+
+	var room = await _db.Rooms
+    		.FirstOrDefaultAsync(r => r.Name == roomNumber, cancellationToken);
         if (room is null)
         {
             return ServiceResult<TicketResponse>.Fail(400, "Комната не найдена в справочнике");
@@ -79,7 +82,7 @@ public sealed class TicketService : ITicketService
             Description = description,
             // Статус и номер задаёт сервер; клиент их не присылает
             Status = TicketStatuses.New,
-            RoomId = request.RoomId,
+            RoomId = room.Id,
             CreatedByUserId = createdByUserId,
             CreatedAt = DateTimeOffset.UtcNow,
             AssigneeUserId = null
@@ -98,7 +101,9 @@ public sealed class TicketService : ITicketService
             return ServiceResult<TicketResponse>.Fail(403, "Назначать исполнителя может только комендант");
         }
 
-        var ticket = await _db.Tickets.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        var ticket = await _db.Tickets
+    		.Include(t => t.Room)
+   		.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
         if (ticket is null)
         {
             return ServiceResult<TicketResponse>.Fail(404, "Обращение не найдено");
@@ -220,7 +225,7 @@ public sealed class TicketService : ITicketService
         Title = ticket.Title,
         Description = ticket.Description,
         Status = ticket.Status,
-        RoomId = ticket.RoomId,
+        RoomNumber = ticket.Room?.Name ?? string.Empty,
         CreatedAt = ticket.CreatedAt,
         CreatedByUserId = ticket.CreatedByUserId,
         AssigneeUserId = ticket.AssigneeUserId

@@ -1,7 +1,5 @@
 namespace backend.Dtos;
 
-// Ответ API по контракту из docs/api-contract.md
-// (дополнено createdAt из ТЗ ЛР1: «дату создания»).
 public sealed class TicketResponse
 {
     public int Id { get; set; }
@@ -14,7 +12,7 @@ public sealed class TicketResponse
 
     public string Status { get; set; } = string.Empty;
 
-    public int RoomId { get; set; }
+    public string RoomNumber { get; set; } = string.Empty;
 
     public DateTimeOffset CreatedAt { get; set; }
 

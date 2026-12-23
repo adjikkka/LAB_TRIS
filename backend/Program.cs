@@ -3,9 +3,12 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using backend;
 using backend.Auth;
 using backend.Data;
 using backend.Services;
+using backend.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -85,6 +88,56 @@ builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
 
 var app = builder.Build();
 
+// Первоначальное создание учётных записей
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+
+    // Комендант
+    if (!await db.Users.AnyAsync(u => u.Login == "komendant"))
+    {
+        var user = new User
+        {
+            Name = "Комендант",
+            Login = "komendant",
+            Role = "Комендант"
+        };
+
+        user.PasswordHash = hasher.HashPassword(user, "Komendant2026!");
+        db.Users.Add(user);
+    }
+
+    // Сантехник
+    if (!await db.Users.AnyAsync(u => u.Login == "santekhnik"))
+    {
+        var user = new User
+        {
+            Name = "Сантехник",
+            Login = "santekhnik",
+            Role = "Сантехник"
+        };
+
+        user.PasswordHash = hasher.HashPassword(user, "Santekhnik2026!");
+        db.Users.Add(user);
+    }
+
+    // Электрик
+    if (!await db.Users.AnyAsync(u => u.Login == "elektrik"))
+    {
+        var user = new User
+        {
+            Name = "Электрик",
+            Login = "elektrik",
+            Role = "Электрик"
+        };
+
+        user.PasswordHash = hasher.HashPassword(user, "Elektrik2026!");
+        db.Users.Add(user);
+    }
+
+    await db.SaveChangesAsync();
+}
 app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())

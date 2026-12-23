@@ -15,7 +15,7 @@ namespace backend.Migrations
     public class AppDbContextModelSnapshot : ModelSnapshot
     {
         /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
