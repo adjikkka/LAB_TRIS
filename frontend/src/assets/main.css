@@ -33,18 +33,18 @@ h3{font-size:1.13rem;letter-spacing:-.02em;margin:12px 0 5px}
 .stat-card strong{display:block;margin-top:7px;font-size:2rem;letter-spacing:-.05em}
 .section-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .ticket-list{display:grid;gap:13px}
-.ticket-card{padding:20px 22px;background:#fff;border:1px solid #e2eaf4;border-radius:15px;box-shadow:0 3px 14px #243b2d08}
+.ticket-card{padding:20px 22px;background:#fff;border:1px solid #e2eaf4;border-radius:15px;box-shadow:0 3px 14px #263f5d08}
 .ticket-topline{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.ticket-number{font-size:.75rem;font-weight:750;letter-spacing:.04em;color:#718078}
+.ticket-number{font-size:.75rem;font-weight:750;letter-spacing:.04em;color:#7186a0}
 .status-pill{display:inline-flex;padding:5px 10px;border-radius:99px;font-size:.72rem;font-weight:700}
-.status-New{background:#fff3dc;color:#93621a}.status-InProgress{background:#e5efff;color:#315e9a}.status-Closed{background:#e4effb;color:#285f9c}.status-Cancelled{background:#f4e8e7;color:#9b4b46}
-.ticket-description{margin:0;color:#748179;font-size:.91rem}
+.status-New{background:#fff3dc;color:#93621a}.status-InProgress{background:#e5efff;color:#315e9a}.status-Closed{background:#e4effb;color:#285f9c}.status-Cancelled{background:#f4e8e7;color:#a34f5b}
+.ticket-description{margin:0;color:#7488a2;font-size:.91rem}
 .ticket-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;padding-top:13px;border-top:1px solid #eaf0f7;color:#8292a8;font-size:.78rem}
 .ticket-meta b{color:#455c78}
 .ticket-actions{display:flex;gap:12px;align-items:center;margin-top:17px}
 .finish-actions{align-items:stretch}.finish-actions textarea{flex:1}
 .completion-note{margin-top:13px;padding:10px 13px;background:#eef5fd;border-radius:9px;color:#456487;font-size:.84rem}
-.notice{padding:16px 18px;background:#fff;border:1px solid #e2e9e2;border-radius:12px;color:#53645a}
+.notice{padding:16px 18px;background:#fff;border:1px solid #e2eaf4;border-radius:12px;color:#526984}
 .notice-error{border-color:#e8c7c3;background:#fff7f6;color:#963f37}
 form{padding:24px;background:#fff;border:1px solid #e2eaf4;border-radius:15px}
 .field{margin-bottom:18px}.field label{display:block;font-size:.84rem;font-weight:700;margin-bottom:7px;color:#344d6d}
@@ -54,10 +54,10 @@ form{padding:24px;background:#fff;border:1px solid #e2eaf4;border-radius:15px}
 .field-error{color:#b3433b;font-size:.85rem}.form-error{margin:0 0 15px}
 .back-link{display:inline-block;margin-bottom:24px;color:#3976b5;font-size:.85rem;font-weight:650}
 .login-page{display:grid;grid-template-columns:1fr .82fr;gap:70px;align-items:center;flex:1;padding:70px 0}
-.login-intro{padding:20px 0}.login-intro h1{font-size:clamp(2.4rem,5vw,4rem);max-width:550px}.login-intro>p:not(.eyebrow){max-width:420px;color:#7c8b82;font-size:1.05rem}
+.login-intro{padding:20px 0}.login-intro h1{font-size:clamp(2.4rem,5vw,4rem);max-width:550px}.login-intro>p:not(.eyebrow){max-width:420px;color:#788da8;font-size:1.05rem}
 .login-decoration{display:flex;gap:12px;margin-top:50px}.login-decoration span{display:grid;place-items:center;width:55px;height:55px;border-radius:16px;background:#e4effb;color:#3976b5;font-size:.78rem;font-weight:800}.login-decoration span:nth-child(2){background:#d5e6f8}.login-decoration span:nth-child(3){background:#c5dcf4}
 .login-panel{padding:32px;background:#fff;border:1px solid #e2eaf4;border-radius:18px;box-shadow:0 12px 40px #203b2b0b}.login-panel h2{font-size:1.6rem;margin-bottom:6px}.login-panel>.muted{margin-bottom:26px}.login-submit{width:100%;margin-top:4px;padding:12px}.login-footnote{font-size:.76rem;color:#98a39c;margin:18px 0 0;text-align:center}
-.app-footer{padding:20px 0;border-top:1px solid #dfe8f3;color:#9aa49d;font-size:.76rem}
+.app-footer{padding:20px 0;border-top:1px solid #dfe8f3;color:#94a4b8;font-size:.76rem}
 @media(max-width:760px){.app-shell{padding:0 17px}.app-header{flex-wrap:wrap;padding:13px 0;gap:10px}.app-nav{order:3;width:100%;margin:0}.app-user{margin-left:auto}.stats-grid{grid-template-columns:repeat(2,1fr)}.page-heading{align-items:flex-start;flex-direction:column}.login-page{grid-template-columns:1fr;gap:24px;padding:35px 0}.login-intro{padding:0}.login-decoration{margin-top:22px}.ticket-meta{gap:7px 14px}.finish-actions{flex-direction:column}}
 
 .danger-button{background:#d94b58;color:#fff}.danger-button:hover:not(:disabled){background:#b93643}
