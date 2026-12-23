@@ -69,6 +69,18 @@ public sealed class TicketsController : ControllerBase
         return Ok(result.Value);
     }
 
+    [HttpDelete("{id:int}")]
+    [Authorize(Roles = TicketRoles.Commandant)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var ticket = await _db.Tickets.FirstOrDefaultAsync(t => t.Id == id, cancellationToken);
+        if (ticket is null) return NotFound(new { title = "Обращение не найдено" });
+
+        _db.Tickets.Remove(ticket);
+        await _db.SaveChangesAsync(cancellationToken);
+        return NoContent();
+    }
+
     [HttpPatch("{id:int}/status")]
     public async Task<ActionResult<TicketResponse>> ChangeStatus(int id, UpdateTicketStatusRequest request, CancellationToken cancellationToken)
     {
