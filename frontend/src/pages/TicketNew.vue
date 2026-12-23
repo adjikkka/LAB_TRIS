@@ -42,7 +42,7 @@ async function onCreate() {
     <p v-if="loading" class="notice">Загружаем справочники…</p>
     <form v-else @submit.prevent="onCreate">
       <div class="field"><label for="title">Тема обращения</label><input id="title" v-model="form.title" maxlength="80" minlength="5" placeholder="Например, протекает кран" required /></div>
-      <div class="field"><label for="room">Комната</label><select id="room" v-model="form.roomId" required><option value="" disabled>Выберите комнату</option><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }}</option></select></div>
+      <div class="field"><label for="room">Комната</label><select id="room" v-model="form.roomId" required><option value="" disabled>Выберите комнату</option><option v-for="room in rooms" :key="room.id" :value="room.id">{{ room.name }} — {{ Number(String(room.name).charAt(0)) }} этаж</option></select></div>
       <div class="field"><label for="assignee">Назначить исполнителя</label><select id="assignee" v-model="form.assigneeUserId" required><option value="" disabled>Выберите сотрудника</option><option v-for="person in executors" :key="person.id" :value="person.id">{{ person.name }} — {{ person.role }}</option></select></div>
       <div class="field"><label for="description">Описание проблемы</label><textarea id="description" v-model="form.description" rows="5" maxlength="500" minlength="10" placeholder="Опишите проблему подробнее…" required></textarea></div>
       <p v-if="error" class="field-error form-error" role="alert">{{ error }}</p>
