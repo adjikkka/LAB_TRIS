@@ -1,9 +1,9 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { getCurrentUser, logout } from '../services/auth.js'
+import { currentUser, logout } from '../services/auth.js'
 const router = useRouter()
-const user = computed(() => getCurrentUser())
+const user = currentUser
 const isCommandant = computed(() => user.value?.role === 'Комендант')
 function onLogout() { logout(); router.push('/login') }
 </script>
