@@ -59,6 +59,12 @@ export async function requestJson(path, { method = 'GET', data, token } = {}) {
       message = 'Сервер не смог обработать запрос'
     } else if (response.status === 401) {
       message = 'Требуется вход'
+      if (token) {
+        window.dispatchEvent(new Event('auth:expired'))
+        if (window.location.pathname !== '/login') {
+          window.location.assign('/login?expired=1')
+        }
+      }
     } else if (response.status === 403) {
       message = `Недостаточно прав. ${message}`
     }

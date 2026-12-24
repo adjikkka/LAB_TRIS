@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { loginUser, getCurrentUser, logout } from '../services/auth.js'
 const router = useRouter()
+const route = useRoute()
 const user = computed(() => getCurrentUser())
 const form = ref({ login: '', password: '' })
-const error = ref('')
+const error = ref(route.query.expired ? 'Сессия истекла. Войдите снова.' : '')
 const isSubmitting = ref(false)
 async function onSubmit() {
   error.value = ''

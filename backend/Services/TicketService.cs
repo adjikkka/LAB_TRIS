@@ -10,12 +10,43 @@ public sealed class TicketService : ITicketService
     private readonly AppDbContext _db;
     public TicketService(AppDbContext db) => _db = db;
 
-    public async Task<ServiceResult<IReadOnlyList<TicketResponse>>> GetTicketsAsync(int userId, string role, CancellationToken cancellationToken = default)
+    public async Task<ServiceResult<IReadOnlyList<TicketResponse>>> GetTicketsAsync(
+        int userId, string role, string? status = null, CancellationToken cancellationToken = default)
     {
-        var query = _db.Tickets.Include(t => t.Room).Include(t => t.Assignee).AsQueryable();
-        if (!TicketRoles.IsCommandant(role)) query = query.Where(t => t.AssigneeUserId == userId);
-        var tickets = await query.OrderByDescending(t => t.CreatedAt).ToListAsync(cancellationToken);
-        return ServiceResult<IReadOnlyList<TicketResponse>>.Ok(tickets.Select(MapToResponse).ToList());
+        var query = _db.Tickets.AsNoTracking().AsQueryable();
+
+        if (!TicketRoles.IsCommandant(role))
+            query = query.Where(t => t.AssigneeUserId == userId);
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            var normalized = status.Trim();
+            if (!TicketStatuses.All.Contains(normalized))
+                return ServiceResult<IReadOnlyList<TicketResponse>>.Fail(
+                    400, $"Статус должен быть одним из: {string.Join(", ", TicketStatuses.All)}");
+            query = query.Where(t => t.Status == normalized);
+        }
+
+        // Проекция выполняется в PostgreSQL: один SELECT с JOIN, без загрузки сущностей целиком.
+        var tickets = await query
+            .OrderByDescending(t => t.CreatedAt)
+            .Select(t => new TicketResponse
+            {
+                Id = t.Id,
+                Number = t.Number,
+                Title = t.Title,
+                Description = t.Description,
+                Status = t.Status,
+                RoomNumber = t.Room.Name,
+                CreatedAt = t.CreatedAt,
+                CreatedByUserId = t.CreatedByUserId,
+                AssigneeUserId = t.AssigneeUserId,
+                AssigneeName = t.Assignee != null ? t.Assignee.Name : null,
+                CompletionComment = t.CompletionComment
+            })
+            .ToListAsync(cancellationToken);
+
+        return ServiceResult<IReadOnlyList<TicketResponse>>.Ok(tickets);
     }
 
     public async Task<ServiceResult<TicketResponse>> GetTicketAsync(int id, int userId, string role, CancellationToken cancellationToken = default)
@@ -42,9 +73,16 @@ public sealed class TicketService : ITicketService
         if (assignee is null || !TicketRoles.IsExecutor(assignee.Role))
             return ServiceResult<TicketResponse>.Fail(400, "Выберите сантехника или электрика");
 
+        var yearPrefix = $"ОБР-{DateTimeOffset.UtcNow.Year}-";
+        await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
+
+        // Транзакционная advisory-блокировка сериализует выдачу номеров одного года.
+        await _db.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtext({yearPrefix}))", cancellationToken);
+
         var ticket = new Ticket
         {
-            Number = await NextNumberAsync(cancellationToken),
+            Number = await NextNumberAsync(yearPrefix, cancellationToken),
             Title = title,
             Description = description,
             Status = TicketStatuses.New,
@@ -55,8 +93,10 @@ public sealed class TicketService : ITicketService
             AssigneeUserId = assignee.Id,
             Assignee = assignee
         };
+
         _db.Tickets.Add(ticket);
         await _db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
         return ServiceResult<TicketResponse>.Ok(MapToResponse(ticket));
     }
 
@@ -113,14 +153,14 @@ public sealed class TicketService : ITicketService
         return ServiceResult<TicketResponse>.Ok(MapToResponse(ticket));
     }
 
-    private async Task<string> NextNumberAsync(CancellationToken cancellationToken)
+    private async Task<string> NextNumberAsync(string prefix, CancellationToken cancellationToken)
     {
-        var year = DateTimeOffset.UtcNow.Year;
-        var prefix = $"ОБР-{year}-";
-        var numbers = await _db.Tickets.Where(t => t.Number.StartsWith(prefix)).Select(t => t.Number).ToListAsync(cancellationToken);
-        var max = 0;
-        foreach (var number in numbers)
-            if (int.TryParse(number[prefix.Length..], out var sequence) && sequence > max) max = sequence;
+        var max = await _db.Database.SqlQuery<int>($"""
+            SELECT COALESCE(MAX(substring(number from {prefix.Length + 1})::integer), 0) AS "Value"
+            FROM tickets
+            WHERE number LIKE {prefix + "%"}
+            """).SingleAsync(cancellationToken);
+
         return $"{prefix}{(max + 1):D3}";
     }
 

@@ -6,7 +6,7 @@ namespace backend.Services;
 // реализацию хранения можно заменить, не переписывая контроллер (ЛР7).
 public interface ITicketService
 {
-    Task<ServiceResult<IReadOnlyList<TicketResponse>>> GetTicketsAsync(int userId, string role, CancellationToken cancellationToken = default);
+    Task<ServiceResult<IReadOnlyList<TicketResponse>>> GetTicketsAsync(int userId, string role, string? status = null, CancellationToken cancellationToken = default);
 
     Task<ServiceResult<TicketResponse>> GetTicketAsync(int id, int userId, string role, CancellationToken cancellationToken = default);
 

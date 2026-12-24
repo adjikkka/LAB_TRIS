@@ -64,6 +64,7 @@ namespace backend.Migrations
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("now()")
                         .HasColumnName("created_at");
 
                     b.Property<int>("CreatedByUserId")
@@ -107,7 +108,13 @@ namespace backend.Migrations
 
                     b.HasIndex("RoomId");
 
+                    b.HasIndex("CreatedAt")
+                        .IsDescending();
+
                     b.HasIndex("Status");
+
+                    b.HasIndex("Status", "CreatedAt")
+                        .IsDescending(false, true);
 
                     b.ToTable("tickets", null, t =>
                         {
@@ -178,7 +185,12 @@ namespace backend.Migrations
                     b.HasIndex("Login")
                         .IsUnique();
 
-                    b.ToTable("users", (string)null);
+                    b.ToTable("users", null, t =>
+                        {
+                            t.HasCheckConstraint(
+                                "users_role_check",
+                                "role IN ('Комендант', 'Сантехник', 'Электрик')");
+                        });
                 });
 
             modelBuilder.Entity("backend.Models.Room", b =>

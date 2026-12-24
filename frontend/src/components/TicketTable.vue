@@ -31,8 +31,8 @@ const statusLabels = {
         <td>{{ item.title }}</td>
         <td>{{ item.roomNumber }}</td>
         <td>{{ statusLabels[item.status] || item.status }}</td>
-        <td>{{ item.assigneeUserId ?? '—' }}</td>
-        <td>{{ item.createdAt }}</td>
+        <td>{{ item.assigneeName ?? '—' }}</td>
+        <td>{{ new Date(item.createdAt).toLocaleString('ru-RU') }}</td>
       </tr>
     </tbody>
   </table>
