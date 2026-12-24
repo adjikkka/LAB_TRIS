@@ -5,6 +5,7 @@ import { getCurrentUser } from '../services/auth.js'
 
 const user = computed(() => getCurrentUser())
 const tickets = ref([])
+const statusFilter = ref('')
 const loading = ref(true)
 const error = ref('')
 const busyId = ref(null)
@@ -21,7 +22,7 @@ const labels = { New: 'Новая', InProgress: 'В работе', Closed: 'За
 async function load() {
   loading.value = true
   error.value = ''
-  try { tickets.value = await getTickets() }
+  try { tickets.value = await getTickets(statusFilter.value) }
   catch (e) { error.value = e.message || 'Не удалось загрузить обращения' }
   finally { loading.value = false }
 }
@@ -77,6 +78,17 @@ onMounted(load)
         <button class="secondary-button" @click="load">Обновить список</button>
       </div>
     </template>
+
+    <div v-if="user" class="field ticket-filter">
+      <label for="status-filter">Фильтр по статусу</label>
+      <select id="status-filter" v-model="statusFilter" @change="load">
+        <option value="">Все статусы</option>
+        <option value="New">Новое</option>
+        <option value="InProgress">В работе</option>
+        <option value="Closed">Выполнено</option>
+        <option value="Cancelled">Отменено</option>
+      </select>
+    </div>
 
     <p v-if="loading" class="notice">Загружаем обращения…</p>
     <p v-else-if="error" class="notice notice-error">{{ error }} <button class="secondary-button" @click="load">Повторить</button></p>
