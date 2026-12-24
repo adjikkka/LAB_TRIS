@@ -24,8 +24,13 @@ CREATE TABLE users (
   name          varchar(100) NOT NULL,
   login         varchar(50)  NOT NULL,
   role          varchar(30)  NOT NULL,
-  password_hash varchar(200) NOT NULL
+  password_hash varchar(200) NOT NULL,
+  CONSTRAINT users_role_check
+    CHECK (role IN ('Комендант', 'Сантехник', 'Электрик'))
 );
+
+-- Логин уникален так же, как в EF Core и миграции.
+CREATE UNIQUE INDEX users_login_idx ON users (login);
 
 -- Главная сущность — обращение жильца.
 -- Название комнаты хранится только в rooms, в обращении — внешний ключ room_id (3НФ из ЛР2).
@@ -36,7 +41,7 @@ CREATE TABLE tickets (
   description       varchar(500) NOT NULL,
   status            varchar(20)  NOT NULL,
   room_id           integer      NOT NULL,
-  created_at        timestamptz  NOT NULL,
+  created_at        timestamptz  NOT NULL DEFAULT now(),
   created_by_user_id integer     NOT NULL,
   assignee_user_id  integer      NULL, -- у нового обращения исполнитель может отсутствовать
   completion_comment varchar(500) NULL, -- отчёт исполнителя о выполнении
@@ -61,6 +66,12 @@ CREATE INDEX tickets_room_id_idx ON tickets (room_id);
 
 -- зачем: список «моих обращений» для исполнителя (фильтр по assignee_user_id)
 CREATE INDEX tickets_assignee_user_id_idx ON tickets (assignee_user_id);
+
+-- зачем: сортировка полного списка от новых обращений к старым.
+CREATE INDEX tickets_created_at_idx ON tickets (created_at DESC);
+
+-- зачем: фильтр по статусу с сортировкой по дате (GET /api/tickets?status=...).
+CREATE INDEX tickets_status_created_at_idx ON tickets (status, created_at DESC);
 
 -- зачем: поиск обращения по человеческому номеру ОБР-2026-001
 -- (уникальность уже обеспечена CONSTRAINT tickets_number_unique)
