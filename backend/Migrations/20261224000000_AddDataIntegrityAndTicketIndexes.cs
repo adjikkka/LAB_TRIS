@@ -1,10 +1,13 @@
 using System;
+using backend.Data;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace backend.Migrations
 {
+    [DbContext(typeof(AppDbContext))]
     [Migration("20261224000000_AddDataIntegrityAndTicketIndexes")]
     public partial class AddDataIntegrityAndTicketIndexes : Migration
     {
