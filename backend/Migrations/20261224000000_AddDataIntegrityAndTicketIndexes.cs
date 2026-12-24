@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace backend.Migrations
 {
+    [Migration("20261224000000_AddDataIntegrityAndTicketIndexes")]
     public partial class AddDataIntegrityAndTicketIndexes : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
