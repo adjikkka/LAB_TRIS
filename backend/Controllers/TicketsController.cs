@@ -46,9 +46,13 @@ public sealed class TicketsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TicketResponse>>> GetAll(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<TicketResponse>>> GetAll(
+        [FromQuery] string? status, CancellationToken cancellationToken)
     {
-        var result = await _tickets.GetTicketsAsync(User.GetUserId(), User.GetUserRole(), cancellationToken);
+        var result = await _tickets.GetTicketsAsync(
+            User.GetUserId(), User.GetUserRole(), status, cancellationToken);
+        if (!result.Success)
+            return Problem(statusCode: result.StatusCode!.Value, title: result.Error);
         return Ok(result.Value);
     }
 
