@@ -1,0 +1,10 @@
+{
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5432;Database=dorm_tickets;Username=postgres;Password={PUT_YOUR_PASSWORD_HERE}"
+  },
+  "Jwt": {
+    "Issuer": "dorm-backend",
+    "Audience": "dorm-frontend",
+    "Key": "{SET_WITH_USER_SECRETS}"
+  }
+}
