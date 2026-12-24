@@ -58,7 +58,7 @@ API обеспечивает взаимодействие Vue 3 с ASP.NET Core.
 
 Необязательный query-параметр `status`: `New`, `InProgress`, `Closed` или `Cancelled`. Без параметра возвращаются все доступные текущей роли обращения. Комендант видит все записи; исполнитель — только назначенные ему.
 
-Пример: `GET /api/tickets?status=InProgress`.
+Пример: `GET /api/tickets?status=New`.
 
 Успех — **200 OK**:
 
