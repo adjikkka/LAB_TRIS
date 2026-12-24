@@ -21,7 +21,8 @@ public sealed class AppDbContext : DbContext
         });
         modelBuilder.Entity<User>(entity =>
         {
-            entity.ToTable("users");
+            entity.ToTable("users", table => table.HasCheckConstraint("users_role_check",
+                "role IN ('Комендант', 'Сантехник', 'Электрик')"));
             entity.Property(u => u.Id).HasColumnName("id").ValueGeneratedOnAdd();
             entity.Property(u => u.Name).HasColumnName("name").IsRequired().HasMaxLength(100);
             entity.Property(u => u.Login).HasColumnName("login").IsRequired().HasMaxLength(50);
@@ -39,7 +40,7 @@ public sealed class AppDbContext : DbContext
             entity.Property(t => t.Description).HasColumnName("description").IsRequired().HasMaxLength(500);
             entity.Property(t => t.Status).HasColumnName("status").IsRequired().HasMaxLength(20);
             entity.Property(t => t.RoomId).HasColumnName("room_id");
-            entity.Property(t => t.CreatedAt).HasColumnName("created_at");
+            entity.Property(t => t.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
             entity.Property(t => t.CreatedByUserId).HasColumnName("created_by_user_id");
             entity.Property(t => t.AssigneeUserId).HasColumnName("assignee_user_id");
             entity.Property(t => t.CompletionComment).HasColumnName("completion_comment").HasMaxLength(500);
@@ -50,6 +51,8 @@ public sealed class AppDbContext : DbContext
             entity.HasIndex(t => t.Status);
             entity.HasIndex(t => t.RoomId);
             entity.HasIndex(t => t.AssigneeUserId);
+            entity.HasIndex(t => t.CreatedAt).IsDescending();
+            entity.HasIndex(t => new { t.Status, t.CreatedAt }).IsDescending(false, true);
         });
     }
 }
